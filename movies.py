@@ -18,8 +18,14 @@ def list_movies(movies):
         print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
 
 
-# Add movie to dict
-def add(movies):
+# Get user input and add movie to dict
+def add_movie(movies):
+    movie_to_add = input("Enter movie title to add: ")
+    if movie_to_add not in movies:
+        rating_to_add = float(input("Enter rating for the movie (1-10): "))
+        movies[movie_to_add] = rating_to_add
+    else:
+        print("The movie is already in the library.")
 
 
 
