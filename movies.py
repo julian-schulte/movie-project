@@ -5,6 +5,7 @@ from operator import itemgetter
 # GLOBAL CONSTANTS
 PADDING = 4
 DIVIDER = "-"
+SPACER = " "
 
 # Helper function for headlines.
 def headline(headline_text, movies):
@@ -121,8 +122,59 @@ def sort_movie(movies):
     for movie, rating in sorted_movies:
         print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
 
-def menu()
+# print the menu
+def display_menu(movies):
     headline("MY MOVIE LIBRARY", movies)
+    print("1. List Movies")
+    print("2. Add Movie")
+    print("3. Delete Movie")
+    print("4. Update Movie")
+    print("5. Statistics of Movies")
+    print("6. Random Movie")
+    print("7. Search Movie")
+    print("8. Sort Movies by rating")
+
+def menu_selection(movies):
+    display_menu(movies)
+    print(SPACER)
+    menu_choice = int(input("Enter a choice (1-8): "))
+    if menu_choice == 1:
+        list_movies(movies)
+        print(SPACER)
+        menu_selection(movies)
+    elif menu_choice == 2:
+        add_movie(movies)
+        print(SPACER)
+        menu_selection(movies)
+    elif menu_choice == 3:
+        delete_movie(movies)
+        print(SPACER)
+        menu_selection(movies)
+    elif menu_choice == 4:
+        update_movie(movies)
+        print(SPACER)
+        menu_selection(movies)
+    elif menu_choice == 5:
+        movie_stats(movies)
+        print(SPACER)
+        menu_selection(movies)
+    elif menu_choice == 6:
+        random_movie(movies)
+        print(SPACER)
+        menu_selection(movies)
+    elif menu_choice == 7:
+        search_movie(movies)
+        print(SPACER)
+        menu_selection(movies)
+    elif menu_choice == 8:
+        sort_movie(movies)
+        print(SPACER)
+        menu_selection(movies)
+    else:
+        headline(f"Invalid choice. Try again.")
+        menu_selection(movies)
+
+
 
 
 def main():
@@ -140,15 +192,8 @@ def main():
         "Star Wars: Episode V": 8.7
     }
 
-    # MENU
-    list_movies(movies)
-    # add_movie(movies)
-    # delete_movie(movies)
-    # update_movie(movies)
-    movie_stats(movies)
-    random_movie(movies)
-    # search_movie(movies)
-    sort_movie(movies)
+    menu_selection(movies)
+
 
 
 if __name__ == "__main__":
