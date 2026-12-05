@@ -135,44 +135,47 @@ def display_menu(movies):
     print("8. Sort Movies by rating")
 
 def menu_selection(movies):
-    display_menu(movies)
-    print(SPACER)
-    menu_choice = int(input("Enter a choice (1-8): "))
-    if menu_choice == 1:
-        list_movies(movies)
-        print(SPACER)
-        menu_selection(movies)
-    elif menu_choice == 2:
-        add_movie(movies)
-        print(SPACER)
-        menu_selection(movies)
-    elif menu_choice == 3:
-        delete_movie(movies)
-        print(SPACER)
-        menu_selection(movies)
-    elif menu_choice == 4:
-        update_movie(movies)
-        print(SPACER)
-        menu_selection(movies)
-    elif menu_choice == 5:
-        movie_stats(movies)
-        print(SPACER)
-        menu_selection(movies)
-    elif menu_choice == 6:
-        random_movie(movies)
-        print(SPACER)
-        menu_selection(movies)
-    elif menu_choice == 7:
-        search_movie(movies)
-        print(SPACER)
-        menu_selection(movies)
-    elif menu_choice == 8:
-        sort_movie(movies)
-        print(SPACER)
-        menu_selection(movies)
-    else:
-        headline(f"Invalid choice. Try again.")
-        menu_selection(movies)
+    while True:
+        display_menu(movies)
+        print()
+        menu_choice = int(input("Enter a choice (1-9): "))
+        if menu_choice == 1:
+            list_movies(movies)
+            print()
+
+        elif menu_choice == 2:
+            add_movie(movies)
+            print()
+
+        elif menu_choice == 3:
+            delete_movie(movies)
+            print()
+
+        elif menu_choice == 4:
+            update_movie(movies)
+            print()
+
+        elif menu_choice == 5:
+            movie_stats(movies)
+            print()
+
+        elif menu_choice == 6:
+            random_movie(movies)
+            print()
+
+        elif menu_choice == 7:
+            search_movie(movies)
+            print()
+
+        elif menu_choice == 8:
+            sort_movie(movies)
+            print()
+
+        elif menu_choice == 9:
+            break
+        else:
+            headline(f"Invalid choice. Try again.", movies)
+
 
 
 
