@@ -67,6 +67,7 @@ def delete_movie(movies):
     movie_to_delete = input_txt("Enter movie title to delete: ")
     if movie_to_delete in movies:
         del movies[movie_to_delete]
+        print(f"{GREEN}{movie_to_delete} successfully deleted.{RESET}")
     else:
         error_msg("The movie is not in the library.")
 
