@@ -31,7 +31,7 @@ def error_msg(error_text):
 
 
 def input_txt(input_text):
-    return input(f"{YELLOW}Enter your input text: {RESET}")
+    return input(f"{YELLOW}{input_text}{RESET}")
 
 
 # Helper function for printing in a table like format for better readability
@@ -217,7 +217,7 @@ def menu_selection(movies):
     while True:
         display_menu(movies)
         print()
-        menu_choice = int(input_txt("Enter a choice (0-9): }"))
+        menu_choice = int(input_txt("Enter a choice (0-9): "))
 
         selected = menu_actions.get(menu_choice)
         if selected == exit:
