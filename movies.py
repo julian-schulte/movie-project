@@ -157,7 +157,7 @@ def menu_selection(movies):
         6: random_movie,
         7: search_movie,
         8: sort_movie,
-        # 9: exit (via if in selected)
+        9: exit,
     }
     while True:
         display_menu(movies)
@@ -165,7 +165,8 @@ def menu_selection(movies):
         menu_choice = int(input("Enter a choice (1-9): "))
 
         selected = menu_actions.get(menu_choice)
-        if selected == 9:
+        if selected == exit:
+            print("Farewell, Sire!")
             break
         elif selected:
             selected(movies)
