@@ -1,11 +1,11 @@
-import statistics
 import random
+import statistics
 from operator import itemgetter
 
 # GLOBAL CONSTANTS
 PADDING = 4
 DIVIDER = "-"
-SPACER = " "
+
 
 # Helper function for headlines.
 def headline(headline_text, movies):
@@ -14,11 +14,13 @@ def headline(headline_text, movies):
     print(headline_text)
     print(DIVIDER * (title_width + PADDING))
 
+
 # Helper function for printing in a table like format for better readability
 def get_title_width(movies, padding=PADDING):
     longest_title = max(movies, key=len)
     title_width = len(longest_title) + padding
     return title_width
+
 
 # Print the total number of movies and all movie titles and their rating
 def list_movies(movies):
@@ -29,7 +31,7 @@ def list_movies(movies):
 
 # Get user input and add movie to dict
 def add_movie(movies):
-    headline(f"Add a movie to your library.", movies)
+    headline("Add a movie to your library.", movies)
     movie_to_add = input("Enter movie title to add: ")
     if movie_to_add not in movies:
         rating_to_add = float(input("Enter rating for the movie (1-10): "))
@@ -38,25 +40,28 @@ def add_movie(movies):
         print("The movie is already in the library.")
         # future feature: add update here
 
+
 # Get user input and delete movie
 def delete_movie(movies):
-    headline(f"Delete a movie from your library.", movies)
+    headline("Delete a movie from your library.", movies)
     movie_to_delete = input("Enter movie title to delete: ")
     if movie_to_delete in movies:
         del movies[movie_to_delete]
     else:
         print("The movie is not in the library.")
 
+
 # Update rating of movie in dict
 def update_movie(movies):
     movie_to_update = input("Enter movie to update: ")
-    headline(f"Update a movies rating in your library.", movies)
+    headline("Update a movies rating in your library.", movies)
     if movie_to_update in movies:
         rating_to_update = float(input("Enter rating for the movie (1-10): "))
         movies[movie_to_update] = rating_to_update
     else:
         print("The movie is not in the library.")
         # future feature: add add here
+
 
 # helper fucntion to get best rated movie
 def best_movie(movies):
@@ -66,6 +71,7 @@ def best_movie(movies):
         if movie != best_movie and movies[movie] == movies[best_movie]:
             best_movies_list.append(movie)
     return best_movies_list
+
 
 # helper fucntionget worst rated movie
 def worst_movie(movies):
@@ -88,7 +94,7 @@ def movie_stats(movies):
     headline(f"Showing Statistics for {len(movies)} movies.", movies)
     print(f"{average_label:<{title_width}}{sum(movies.values()) / len(movies):>4.1f}")
     print(f"{median_label:<{title_width}}{statistics.median(movies.values()):>4.1f}")
-    #Best Movie print
+    # Best Movie print
     print("Best Movie:")
     for movie in best_movies_list:
         print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
@@ -97,30 +103,33 @@ def movie_stats(movies):
     for movie in worst_movies_list:
         print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
 
+
 # get and print random movie choice
 def random_movie(movies):
     movie, rating = random.choice(list(movies.items()))
-    headline(f"Your random movie of the day:", movies)
-    print(f"{movie} - It has a rating of {rating}.")
+    headline("Your random movie of the day:", movies)
+    print(f"{movie} - It has a rating of {rating:>.1f}.")
 
 
 # search movie (case-insensitive)
 def search_movie(movies):
     title_width = get_title_width(movies)
-    headline(f"Search movies in your library.", movies)
+    headline("Search movies in your library.", movies)
     movie_to_search = input("Enter a part of the movie name: ")
-    for movie, rating in movies.items():
+    for movie in movies:
         if movie_to_search.lower() in movie.lower():
             print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
+
 
 # sort and print movies by rating
 def sort_movie(movies):
     title_width = get_title_width(movies)
-    headline(f"Showing movies, sorted by ranking (desc).", movies)
+    headline("Showing movies, sorted by ranking (desc).", movies)
     sorted_movies = sorted(movies.items(), key=itemgetter(1), reverse=True)
 
     for movie, rating in sorted_movies:
-        print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
+        print(f"{movie:<{title_width}}{rating:>4.1f}")
+
 
 # print the menu
 def display_menu(movies):
@@ -133,51 +142,36 @@ def display_menu(movies):
     print("6. Random Movie")
     print("7. Search Movie")
     print("8. Sort Movies by rating")
+    print("9. Exit")
 
+
+# user selection from menu
 def menu_selection(movies):
+    # Action Mapping / Dispatch dictionary for the menu
+    menu_actions = {
+        1: list_movies,
+        2: add_movie,
+        3: delete_movie,
+        4: update_movie,
+        5: movie_stats,
+        6: random_movie,
+        7: search_movie,
+        8: sort_movie,
+        # 9: exit (via if in selected)
+    }
     while True:
         display_menu(movies)
         print()
         menu_choice = int(input("Enter a choice (1-9): "))
-        if menu_choice == 1:
-            list_movies(movies)
-            print()
 
-        elif menu_choice == 2:
-            add_movie(movies)
-            print()
-
-        elif menu_choice == 3:
-            delete_movie(movies)
-            print()
-
-        elif menu_choice == 4:
-            update_movie(movies)
-            print()
-
-        elif menu_choice == 5:
-            movie_stats(movies)
-            print()
-
-        elif menu_choice == 6:
-            random_movie(movies)
-            print()
-
-        elif menu_choice == 7:
-            search_movie(movies)
-            print()
-
-        elif menu_choice == 8:
-            sort_movie(movies)
-            print()
-
-        elif menu_choice == 9:
+        selected = menu_actions.get(menu_choice)
+        if selected == 9:
             break
+        elif selected:
+            selected(movies)
+            print()
         else:
-            headline(f"Invalid choice. Try again.", movies)
-
-
-
+            print("Invalid choice. You shall not pass!")
 
 
 def main():
@@ -192,13 +186,11 @@ def main():
         "12 Angry Men": 8.9,
         "Everything Everywhere All At Once": 8.9,
         "Forrest Gump": 8.8,
-        "Star Wars: Episode V": 8.7
+        "Star Wars: Episode V": 8.7,
     }
 
     menu_selection(movies)
 
 
-
 if __name__ == "__main__":
     main()
-
