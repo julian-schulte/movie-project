@@ -22,7 +22,7 @@ PURPLE = "\033[35m"
 def headline(headline_text, movies):
     title_width = get_title_width(movies)
     print(DIVIDER * (title_width + PADDING))
-    print(f"{BOLD}{PURPLE}{headline_text}{RESET})
+    print(f"{BOLD}{PURPLE}{headline_text}{RESET}")
     print(DIVIDER * (title_width + PADDING))
 
 
