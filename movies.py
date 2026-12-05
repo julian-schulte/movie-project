@@ -22,7 +22,7 @@ PURPLE = "\033[35m"
 def headline(headline_text, movies):
     title_width = get_title_width(movies)
     print(DIVIDER * (title_width + PADDING))
-    print(BOLD, PURPLE, headline_text, RESET)
+    print(f"{BOLD}{PURPLE}{headline_text}{RESET})
     print(DIVIDER * (title_width + PADDING))
 
 
@@ -132,9 +132,6 @@ def random_movie(movies):
         movies,
     )
     print(f"{movie} - It has a rating of {rating:.1f}.")
-
-
-6
 
 
 # search movie (case-insensitive and fuzzy)
