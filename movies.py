@@ -185,6 +185,7 @@ def create_rating_histogram(movies):
 # print the menu
 def display_menu(movies):
     headline("MY MOVIE LIBRARY", movies)
+    print(f"{GREY}0. Exit{RESET}")
     print("1. List Movies")
     print(f"2. {GREEN}Add{RESET} Movie")
     print(f"3. {RED}Delete{RESET} Movie")
@@ -194,13 +195,13 @@ def display_menu(movies):
     print("7. Search Movie")
     print("8. Sort Movies by rating")
     print("9. Create rating Histogram")
-    print(f"{GREY}0. Exit{RESET}")
 
 
 # user selection from menu
 def menu_selection(movies):
     # Action Mapping / Dispatch dictionary for the menu
     menu_actions = {
+        0: exit,
         1: list_movies,
         2: add_movie,
         3: delete_movie,
@@ -210,7 +211,7 @@ def menu_selection(movies):
         7: search_movie,
         8: sort_movie,
         9: create_rating_histogram,
-        0: exit,
+
     }
     while True:
         display_menu(movies)
