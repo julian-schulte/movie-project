@@ -116,26 +116,29 @@ def movie_stats(movies):
     title_width = get_title_width(movies)
     average_label = "Average Rating:"
     median_label = "Median Rating:"
+    rating_list = []
+    for movie in movies:
+        rating_list.append(movies[movie]["rating"])
 
     headline(f"Showing Statistics for {len(movies)} movies.", movies)
-    print(f"{average_label:<{title_width}}{sum(movies.values()) / len(movies):>4.1f}")
-    print(f"{median_label:<{title_width}}{statistics.median(movies.values()):>4.1f}")
+    print(f"{average_label:<{title_width}}{sum(rating_list) / len(rating_list):>4.1f}")
+    print(f"{median_label:<{title_width}}{statistics.median(rating_list):>4.1f}")
     print("Top rated Movie:")
     for movie in best_movies_list:
-        print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
+        print(f"{movie:<{title_width}}{movies[movie]["rating"]:>4.1f}")
     print("Worst Movie:")
     for movie in worst_movies_list:
-        print(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
+        print(f"{movie:<{title_width}}{movies[movie]["rating"]:>4.1f}")
 
 
 # get and print random movie choice
 def random_movie(movies):
-    movie, rating = random.choice(list(movies.items()))
+    movie, details = random.choice(list(movies.items()))
     headline(
         f"Your {RED}R{YELLOW}a{GREEN}n{BLUE}d{PURPLE}o{RED}m{PURPLE} movie of the day:",
         movies,
     )
-    print(f"{movie} - It has a rating of {rating:.1f}.")
+    print(f"{movie} - It has a rating of {details["rating"]:.1f}.")
 
 
 # search movie (case-insensitive and fuzzy)
@@ -148,11 +151,11 @@ def search_movie(movies):
 
     for movie in movies:
         if movie_to_search.lower() in movie.lower():
-            top_matches.append(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
+            top_matches.append(f"{movie:<{title_width}}{movies[movie]["rating"]:>4.1f}")
         else:
             fuzz_rating = fuzz.partial_ratio(movie.lower(), movie_to_search.lower())
             if fuzz_rating >= 69:
-                alt_suggestions.append(f"{movie:<{title_width}}{movies[movie]:>4.1f}")
+                alt_suggestions.append(f"{movie:<{title_width}}{movies[movie]["rating"]:>4.1f}")
     if top_matches:
         print("Top Matches:")
         for match in top_matches:
@@ -171,13 +174,13 @@ def sort_movie(movies):
     headline("Showing movies, sorted by ranking (desc).", movies)
     sorted_movies = sorted(movies.items(), key=itemgetter(1), reverse=True)
 
-    for movie, rating in sorted_movies:
-        print(f"{movie:<{title_width}}{rating:>4.1f}")
+    for movie, details in sorted_movies:
+        print(f"{movie:<{title_width}}{details["rating"]:>4.1f}")
 
 
 # create rating histogram and save to disk
 def create_rating_histogram(movies):
-    plt.hist(list(movies.values()), bins=10, edgecolor="black", color="green")
+    plt.hist(list(movies.values("rating")), bins=10, edgecolor="black", color="green")
     plt.xlabel("Ratings")
     plt.ylabel("Number of Movies")
     plt.savefig(f"{input_txt('Enter file name: ')}.png")
