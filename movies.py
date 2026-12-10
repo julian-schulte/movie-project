@@ -21,7 +21,7 @@ PURPLE = "\033[35m"
 
 
 def headline(headline_text, movies):
-    # Helper function for headlines.
+    # Helper function for displaying headlines.
     title_width = get_title_width(movies)
     print(DIVIDER * (title_width + RATING_COLUMN_WIDTH + YEAR_COLUMN_WIDTH + PADDING))
     print(f"{BOLD}{PURPLE}{headline_text}{RESET}")
@@ -131,8 +131,8 @@ def movie_stats(movies):
         print(f"{movie:<{title_width}}{movies[movie]["rating"]:>4.1f}")
 
 
-# get and print random movie choice
 def random_movie(movies):
+    # get and print random movie choice
     movie, details = random.choice(list(movies.items()))
     headline(
         f"Your {RED}R{YELLOW}a{GREEN}n{BLUE}d{PURPLE}o{RED}m{PURPLE} movie of the day:",
@@ -141,8 +141,8 @@ def random_movie(movies):
     print(f"{movie} - It has a rating of {details["rating"]:.1f}.")
 
 
-# search movie (case-insensitive and fuzzy)
 def search_movie(movies):
+    # search movie (case-insensitive and fuzzy)
     title_width = get_title_width(movies)
     headline("Search movies in your library.", movies)
     movie_to_search = input_txt("Enter a part of the movie name: ")
