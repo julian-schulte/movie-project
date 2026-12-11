@@ -4,9 +4,8 @@ import statistics
 import matplotlib.pyplot as plt
 from thefuzz import fuzz
 
-"""
-Disclaimer: Part 1 was not rated, when I did Part 2.
-"""
+# Disclaimer: Part 1 was not rated, when I did Part 2.
+
 
 # GLOBAL CONSTANTS
 PADDING = 4
@@ -24,7 +23,9 @@ PURPLE = "\033[35m"
 
 
 def headline(headline_text, movies):
-    # Helper function for displaying headlines.
+    """
+    Helper function for displaying headlines.
+    """
     title_width = get_title_width(movies)
     print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
     print(f"{BOLD}{PURPLE}{headline_text}{RESET}")
