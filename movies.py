@@ -1,6 +1,5 @@
 import random
 import statistics
-from operator import itemgetter
 
 import matplotlib.pyplot as plt
 from thefuzz import fuzz
@@ -172,15 +171,18 @@ def sort_movie(movies):
     # sort and print movies by rating
     title_width = get_title_width(movies)
     headline("Showing movies, sorted by ranking (desc).", movies)
-    sorted_movies = sorted(movies.items(), key=itemgetter(1), reverse=True)
+    sorted_movies = sorted(movies, key=lambda movie: movies[movie]["rating"], reverse=True)
 
-    for movie, details in sorted_movies:
-        print(f"{movie:<{title_width}}{details["rating"]:>4.1f}")
+    for movie in sorted_movies:
+        print(f"{movie:<{title_width}}{movies[movie]["rating"]:>4.1f}")
 
 
 # create rating histogram and save to disk
 def create_rating_histogram(movies):
-    plt.hist(list(movies.values("rating")), bins=10, edgecolor="black", color="green")
+    rating_list = []
+    for movie in movies:
+        rating_list.append(movies[movie]["rating"])
+    plt.hist(rating_list, bins=10, edgecolor="black", color="green")
     plt.xlabel("Ratings")
     plt.ylabel("Number of Movies")
     plt.savefig(f"{input_txt('Enter file name: ')}.png")
