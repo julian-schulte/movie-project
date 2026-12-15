@@ -4,7 +4,7 @@ import statistics
 import matplotlib.pyplot as plt
 from thefuzz import fuzz
 
-# Disclaimer: Part 1 was not rated, when I did Part 2.
+# Disclaimer: Part 1 was not rated when I did Part 2.
 
 
 # GLOBAL CONSTANTS
@@ -62,13 +62,14 @@ def list_movies(movies):
     print(f"{'NAME':<{title_width}}{'YEAR':<{YEAR_WIDTH}}{'RATING':>{RATING_WIDTH}}")
     for movie in movies:
         print(
-            f"{movie:<{title_width}}{movies[movie]['release_year']:<{YEAR_WIDTH}}{movies[movie]['rating']:>{RATING_WIDTH}.1f}"
+            f"{movie:<{title_width}}{movies[movie]['release_year']:<{YEAR_WIDTH}}"
+            f"{movies[movie]['rating']:>{RATING_WIDTH}.1f}"
         )
 
 
 def add_movie(movies):
     """
-    Adds a movie to the movies database
+    Get user input and add movie to dict
     """
     headline("Add a movie to your library.", movies)
     movie_to_add = input_txt("Enter movie title to add: ")
@@ -164,7 +165,9 @@ def random_movie(movies):
 
 
 def search_movie(movies):
-    # search movie (case-insensitive and fuzzy)
+    """
+    search movie (case-insensitive and fuzzy)
+    """
     title_width = get_title_width(movies)
     headline("Search movies in your library.", movies)
     movie_to_search = input_txt("Enter a part of the movie name: ")
