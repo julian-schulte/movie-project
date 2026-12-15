@@ -68,7 +68,7 @@ def list_movies(movies):
 
 def add_movie(movies):
     """
-    Get user input and add movie to dict
+    Adds a movie to the movies database
     """
     headline("Add a movie to your library.", movies)
     movie_to_add = input_txt("Enter movie title to add: ")

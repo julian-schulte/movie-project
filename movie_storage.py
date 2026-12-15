@@ -1,3 +1,6 @@
+import json
+
+
 def get_movies():
     """
     Returns a dictionary of dictionaries that
@@ -24,7 +27,8 @@ def save_movies(movies):
     """
     Gets all your movies as an argument and saves them to the JSON file.
     """
-    pass
+    with open("data/data.json", "w", encoding="utf-8") as file:
+        json.dump(movies, file, indent=4)
 
 
 def add_movie(title, year, rating):
