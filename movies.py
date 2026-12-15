@@ -229,10 +229,11 @@ def create_rating_histogram(movies):
     plt.close()
 
 
-def display_menu(movies):
+def display_menu():
     """
     print the menu
     """
+    movies = movie_storage.get_movies()
     headline("MY MOVIE LIBRARY", movies)
     print(f"{GREY}0. Exit{RESET}")
     print("1. List Movies")
@@ -246,7 +247,7 @@ def display_menu(movies):
     print("9. Create rating Histogram")
 
 
-def menu_selection(movies):
+def menu_selection():
     """
     user selection from menu
     """
@@ -263,7 +264,7 @@ def menu_selection(movies):
         9: create_rating_histogram,
     }
     while True:
-        display_menu(movies)
+        display_menu()
         print()
         menu_choice = int(input_txt("Enter a choice (0-9): "))
 
@@ -272,7 +273,7 @@ def menu_selection(movies):
             print("Bye!")
             break
         if selected:
-            selected(movies)
+            selected()
             print()
             input_txt("Press ENTER to continue...")
         else:
@@ -280,7 +281,7 @@ def menu_selection(movies):
 
 
 def main():
-    menu_selection(movies)
+    menu_selection()
 
 
 if __name__ == "__main__":
