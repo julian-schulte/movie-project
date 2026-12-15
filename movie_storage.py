@@ -1,5 +1,7 @@
 import json
 
+DATA_FILE = "data/movie_data.json"
+
 
 def get_movies():
     """
@@ -21,7 +23,7 @@ def get_movies():
     }
     """
     try:
-        with open("data/movie_data.json", "r", encoding="utf-8") as file:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
             return json.load(file)
     except FileNotFoundError:
         return {}
@@ -31,11 +33,8 @@ def save_movies(movies):
     """
     Gets all your movies as an argument and saves them to the JSON file.
     """
-    try:
-        with open("data/movie_data.json", "w", encoding="utf-8") as file:
-            json.dump(movies, file, indent=4)
-    except FileNotFoundError:
-        return {}
+    with open(DATA_FILE, "w", encoding="utf-8") as file:
+        json.dump(movies, file, indent=4)
 
 
 def add_movie(title, year, rating):

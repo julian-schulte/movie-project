@@ -4,6 +4,8 @@ import statistics
 import matplotlib.pyplot as plt
 from thefuzz import fuzz
 
+import movie_storage
+
 # Disclaimer: Part 1 was not rated when I did Part 2.
 
 
@@ -277,22 +279,6 @@ def menu_selection(movies):
 
 
 def main():
-    """
-    Dictionary to store the movies and the rating
-    """
-    movies = {
-        "The Shawshank Redemption": {"rating": 9.5, "release_year": 1999},
-        "Pulp Fiction": {"rating": 8.8, "release_year": 1999},
-        "The Room": {"rating": 3.6, "release_year": 1999},
-        "The Godfather": {"rating": 9.2, "release_year": 1999},
-        "The Godfather: Part II": {"rating": 9.0, "release_year": 1999},
-        "The Dark Knight": {"rating": 9.0, "release_year": 1999},
-        "12 Angry Men": {"rating": 8.9, "release_year": 1999},
-        "Everything Everywhere All At Once": {"rating": 8.9, "release_year": 1999},
-        "Forrest Gump": {"rating": 8.8, "release_year": 1999},
-        "Star Wars: Episode V": {"rating": 8.7, "release_year": 1999},
-    }
-
     menu_selection(movies)
 
 
