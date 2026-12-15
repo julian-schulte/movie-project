@@ -24,7 +24,7 @@ def get_movies():
         with open("data/movie_data.json", "r", encoding="utf-8") as file:
             return json.load(file)
     except FileNotFoundError:
-        print("File not found.")
+        return {}
 
 
 def save_movies(movies):
@@ -35,7 +35,7 @@ def save_movies(movies):
         with open("data/movie_data.json", "w", encoding="utf-8") as file:
             json.dump(movies, file, indent=4)
     except FileNotFoundError:
-        print("File not found.")
+        return {}
 
 
 def add_movie(title, year, rating):
