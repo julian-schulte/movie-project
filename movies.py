@@ -7,11 +7,13 @@ from thefuzz import fuzz
 # Disclaimer: Part 1 was not rated when I did Part 2.
 
 
-# GLOBAL CONSTANTS
+# FORMATTING
 PADDING = 4
 DIVIDER = "-"
 YEAR_WIDTH = 8
 RATING_WIDTH = 8
+
+# COLORS
 RESET = "\033[0m"
 BOLD = "\033[1m"
 GREEN = "\033[92m"
