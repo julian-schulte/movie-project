@@ -59,6 +59,9 @@ def delete_movie(title):
     if title in movies:
         del movies[title]
         save_movies(movies)
+        return True
+    else:
+        return False
 
 
 def update_movie(title, rating):
@@ -71,3 +74,6 @@ def update_movie(title, rating):
     if title in movies:
         movies[title]["rating"] = rating
         save_movies(movies)
+        return True
+    else:
+        return False
