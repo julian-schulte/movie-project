@@ -37,14 +37,14 @@ def save_movies(movies):
         json.dump(movies, file, indent=4)
 
 
-def add_movie(title, year, rating):
+def add_movie(title, release_year, rating):
     """
     Adds a movie to the movies database.
     Loads the information from the JSON file, add the movie,
     and saves it. The function doesn't need to validate the input.
     """
     movies = get_movies()
-    movies[title] = {"year": year, "rating": rating}
+    movies[title] = {"year": release_year, "rating": rating}
     save_movies(movies)
 
 
