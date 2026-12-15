@@ -71,54 +71,55 @@ def list_movies(movies):
         )
 
 
-def add_movie(movies):
+def add_movie():
     """
-    Get user input and add movie to dict
+    Get user input, check if movie is persistent in storage, if not add it to movie_data.json
     """
+    movies = movie_storage.get_movies()
     headline("Add a movie to your library.", movies)
     movie_to_add = input_txt("Enter movie title to add: ")
     if movie_to_add not in movies:
         rating_to_add = float(input_txt("Enter rating for the movie (1-10): "))
         year_to_add = int(input_txt("Enter release year of the movie: "))
-        movies[movie_to_add] = {"rating": rating_to_add, "release_year": year_to_add}
+        movie_storage.add_movie(movie_to_add, year_to_add, rating_to_add)
         success_msg(f"The movie {movie_to_add} has been added.")
     else:
         error_msg("The movie is already in the library.")
-        # future feature: add update here
 
 
-def delete_movie(movies):
+def delete_movie():
     """
-    Get user input and delete movie
+    Get user input and delete movie from storage
     """
+    movies = movie_storage.get_movies()
     headline("Delete a movie from your library.", movies)
     movie_to_delete = input_txt("Enter movie title to delete: ")
-    if movie_to_delete in movies:
-        del movies[movie_to_delete]
-        success_msg("{movie_to_delete} successfully deleted.")
+    if movie_storage.delete_movie(movie_to_delete):
+        success_msg(f"{movie_to_delete} successfully deleted.")
     else:
         error_msg("The movie is not in the library.")
 
 
-def update_movie(movies):
+def update_movie():
     """
-    Update rating of movie in dict
+    Update rating of movie in storage
     """
-    movie_to_update = input_txt("Enter movie to update: ")
+    movies = movie_storage.get_movies()
     headline("Update a movies rating in your library.", movies)
-    if movie_to_update in movies and len(movie_to_update) > 0:
+    movie_to_update = input_txt("Enter movie to update: ")
+    if movie_to_update in movies:
         rating_to_update = float(input_txt("Enter rating for the movie (1-10): "))
-        movies[movie_to_update].update({"rating": rating_to_update})
-        success_msg(f"The movie {movie_to_update} has been updated.")
-    else:
-        error_msg(f"{movie_to_update} is not in the library.")
-        # future feature: add add here
+        if movie_storage.update_movie(movie_to_update, rating_to_update):
+            success_msg(f"The movie {movie_to_update} has been updated.")
+        else:
+            error_msg(f"{movie_to_update} is not in the library.")
 
 
-def get_best_or_worst_movie(movies, selector):
+def get_best_or_worst_movie(selector):
     """
     helper function to get best or worst rated movie depending on selector
     """
+    movies = movie_storage.get_movies()
     best_or_worst_movie = selector(
         movies, key=lambda movie_title: movies[movie_title]["rating"]
     )
@@ -132,12 +133,12 @@ def get_best_or_worst_movie(movies, selector):
     return best_or_worst_movies_list
 
 
-def movie_stats(movies):
+def movie_stats():
     """
-    Print stats of the movie dict
+    Display stats of the movies from storage
     """
-    best_movies_list = get_best_or_worst_movie(movies, max)
-    worst_movies_list = get_best_or_worst_movie(movies, min)
+    best_movies_list = get_best_or_worst_movie(max)
+    worst_movies_list = get_best_or_worst_movie(min)
     title_width = get_title_width(movies)
     average_label = "Average Rating:"
     median_label = "Median Rating:"
