@@ -26,16 +26,6 @@ GREY = "\033[90m"
 PURPLE = "\033[35m"
 
 
-def headline(headline_text, movies):
-    """
-    Helper function for displaying headlines.
-    """
-    title_width = get_title_width(movies)
-    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
-    print(f"{BOLD}{PURPLE}{headline_text}{RESET}")
-    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
-
-
 def error_msg(error_text):
     print(f"{RED}{error_text}{RESET}")
 
@@ -52,11 +42,22 @@ def get_title_width(movies, padding=PADDING):
     """
     Helper function for printing in a table like format for better readability
     """
-    if not movies:
+    try:  # Preventing Error when file is empty.
+        longest_title = max(movies, key=len)
+    except ValueError:
         return padding
-    longest_title = max(movies, key=len)
     title_width = len(longest_title) + padding
     return title_width
+
+
+def headline(headline_text, movies):
+    """
+    Helper function for displaying headlines.
+    """
+    title_width = get_title_width(movies)
+    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
+    print(f"{BOLD}{PURPLE}{headline_text}{RESET}")
+    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
 
 
 def get_valid_input(prompt, error_text):
@@ -64,7 +65,7 @@ def get_valid_input(prompt, error_text):
     Helper function for getting valid user input depending on context
     """
     while True:
-        user_input = input_txt(f"{prompt}: ")
+        user_input = input_txt(prompt).strip()
         if user_input:
             return user_input
         else:
@@ -76,7 +77,7 @@ def get_valid_number(prompt, error_text, number_type):
     Helper function for casting user input to number depending on context
     """
     while True:
-        user_input = get_valid_input(prompt, error_text)
+        user_input = get_valid_input(prompt, error_text).strip()
         try:
             return number_type(user_input)
         except ValueError:
@@ -166,9 +167,14 @@ def get_best_or_worst_movie(movies, selector):
     """
     helper function to get best or worst rated movie depending on selector
     """
+    if not movies:  # Preventing Error when file is empty.
+        error_msg("Please add a movie to library first.")
+        return None
+
     best_or_worst_movie = selector(
         movies, key=lambda movie_title: movies[movie_title]["rating"]
     )
+
     best_or_worst_movies_list = [best_or_worst_movie]
     for movie in movies:
         if (
@@ -209,7 +215,11 @@ def random_movie():
     get and print random movie choice
     """
     movies = movie_storage.get_movies()
-    movie, details = random.choice(list(movies.items()))
+    try:  # Preventing Error when file is empty.
+        movie, details = random.choice(list(movies.items()))
+    except IndexError, ValueError:
+        error_msg("Please add a movie to library first.")
+        return None
     headline(
         f"Your {RED}R{YELLOW}a{GREEN}n{BLUE}d{PURPLE}o{RED}m{PURPLE} movie of the day:",
         movies,
