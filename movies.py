@@ -52,15 +52,18 @@ def get_title_width(movies, padding=PADDING):
     """
     Helper function for printing in a table like format for better readability
     """
+    if not movies:
+        return padding
     longest_title = max(movies, key=len)
     title_width = len(longest_title) + padding
     return title_width
 
 
-def list_movies(movies):
+def list_movies():
     """
     Print the total number of movies, movie titles, their rating and their release year.
     """
+    movies = movie_storage.get_movies()
     title_width = get_title_width(movies)
     headline(f"There are {len(movies)} movies in your library.", movies)
     print(f"{'NAME':<{title_width}}{'YEAR':<{YEAR_WIDTH}}{'RATING':>{RATING_WIDTH}}")
@@ -115,11 +118,10 @@ def update_movie():
             error_msg(f"{movie_to_update} is not in the library.")
 
 
-def get_best_or_worst_movie(selector):
+def get_best_or_worst_movie(movies, selector):
     """
     helper function to get best or worst rated movie depending on selector
     """
-    movies = movie_storage.get_movies()
     best_or_worst_movie = selector(
         movies, key=lambda movie_title: movies[movie_title]["rating"]
     )
@@ -137,8 +139,9 @@ def movie_stats():
     """
     Display stats of the movies from storage
     """
-    best_movies_list = get_best_or_worst_movie(max)
-    worst_movies_list = get_best_or_worst_movie(min)
+    movies = movie_storage.get_movies()
+    best_movies_list = get_best_or_worst_movie(movies, max)
+    worst_movies_list = get_best_or_worst_movie(movies, min)
     title_width = get_title_width(movies)
     average_label = "Average Rating:"
     median_label = "Median Rating:"
@@ -157,10 +160,11 @@ def movie_stats():
         print(f"{movie:<{title_width}}{movies[movie]['rating']:>4.1f}")
 
 
-def random_movie(movies):
+def random_movie():
     """
     get and print random movie choice
     """
+    movies = movie_storage.get_movies()
     movie, details = random.choice(list(movies.items()))
     headline(
         f"Your {RED}R{YELLOW}a{GREEN}n{BLUE}d{PURPLE}o{RED}m{PURPLE} movie of the day:",
@@ -169,10 +173,11 @@ def random_movie(movies):
     print(f"{movie} - It has a rating of {details['rating']:.1f}.")
 
 
-def search_movie(movies):
+def search_movie():
     """
     search movie (case-insensitive and fuzzy)
     """
+    movies = movie_storage.get_movies()
     title_width = get_title_width(movies)
     headline("Search movies in your library.", movies)
     movie_to_search = input_txt("Enter a part of the movie name: ")
@@ -200,10 +205,11 @@ def search_movie(movies):
         error_msg("Learn to type you have, young padawan.")
 
 
-def sort_movie(movies):
+def sort_movie():
     """
     sort and print movies by rating
     """
+    movies = movie_storage.get_movies()
     title_width = get_title_width(movies)
     headline("Showing movies, sorted by ranking (desc).", movies)
     sorted_movies = sorted(
@@ -214,10 +220,11 @@ def sort_movie(movies):
         print(f"{movie:<{title_width}}{movies[movie]['rating']:>4.1f}")
 
 
-def create_rating_histogram(movies):
+def create_rating_histogram():
     """
     create rating histogram and save to disk
     """
+    movies = movie_storage.get_movies()
     rating_list = []
     for movie in movies:
         rating_list.append(movies[movie]["rating"])
