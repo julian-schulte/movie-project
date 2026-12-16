@@ -1,3 +1,8 @@
+import json
+
+DATA_FILE = "data/movie_data.json"
+
+
 def get_movies():
     """
     Returns a dictionary of dictionaries that
@@ -17,23 +22,30 @@ def get_movies():
       },
     }
     """
-    pass
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
 
 
 def save_movies(movies):
     """
     Gets all your movies as an argument and saves them to the JSON file.
     """
-    pass
+    with open(DATA_FILE, "w", encoding="utf-8") as file:
+        json.dump(movies, file, indent=4)
 
 
-def add_movie(title, year, rating):
+def add_movie(title, release_year, rating):
     """
     Adds a movie to the movies database.
     Loads the information from the JSON file, add the movie,
     and saves it. The function doesn't need to validate the input.
     """
-    pass
+    movies = get_movies()
+    movies[title] = {"release_year": release_year, "rating": rating}
+    save_movies(movies)
 
 
 def delete_movie(title):
@@ -42,7 +54,13 @@ def delete_movie(title):
     Loads the information from the JSON file, deletes the movie,
     and saves it. The function doesn't need to validate the input.
     """
-    pass
+    movies = get_movies()
+    if title in movies:
+        del movies[title]
+        save_movies(movies)
+        return True
+    else:
+        return False
 
 
 def update_movie(title, rating):
@@ -51,4 +69,10 @@ def update_movie(title, rating):
     Loads the information from the JSON file, updates the movie,
     and saves it. The function doesn't need to validate the input.
     """
-    pass
+    movies = get_movies()
+    if title in movies:
+        movies[title]["rating"] = rating
+        save_movies(movies)
+        return True
+    else:
+        return False

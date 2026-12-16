@@ -1,17 +1,22 @@
+import datetime
 import random
 import statistics
 
 import matplotlib.pyplot as plt
 from thefuzz import fuzz
 
-# Disclaimer: Part 1 was not rated, when I did Part 2.
+import movie_storage
+
+# Disclaimer: Part 1 was not rated when I did Part 2.
 
 
-# GLOBAL CONSTANTS
+# FORMATTING
 PADDING = 4
 DIVIDER = "-"
 YEAR_WIDTH = 8
 RATING_WIDTH = 8
+
+# COLORS
 RESET = "\033[0m"
 BOLD = "\033[1m"
 GREEN = "\033[92m"
@@ -21,15 +26,12 @@ YELLOW = "\033[93m"
 GREY = "\033[90m"
 PURPLE = "\033[35m"
 
-
-def headline(headline_text, movies):
-    """
-    Helper function for displaying headlines.
-    """
-    title_width = get_title_width(movies)
-    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
-    print(f"{BOLD}{PURPLE}{headline_text}{RESET}")
-    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
+# NUMBER FORMATS
+LIMITS = {
+    "release_year": (1888, datetime.datetime.now().year + 1, int),
+    "rating": (1, 10, float),
+    "selection": (0, 9, int),
+}
 
 
 def error_msg(error_text):
@@ -48,75 +50,137 @@ def get_title_width(movies, padding=PADDING):
     """
     Helper function for printing in a table like format for better readability
     """
-    longest_title = max(movies, key=len)
+    try:  # Preventing Error when file is empty.
+        longest_title = max(movies, key=len)
+    except ValueError:
+        return padding
     title_width = len(longest_title) + padding
     return title_width
 
 
-def list_movies(movies):
+def headline(headline_text, movies):
+    """
+    Helper function for displaying headlines.
+    """
+    title_width = get_title_width(movies)
+    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
+    print(f"{BOLD}{PURPLE}{headline_text}{RESET}")
+    print(DIVIDER * (title_width + RATING_WIDTH + YEAR_WIDTH + PADDING))
+
+
+def get_valid_input(prompt, error_text):
+    """
+    Helper function for getting valid user input depending on context
+    """
+    while True:
+        user_input = input_txt(prompt).strip()
+        if user_input:
+            return user_input
+        else:
+            error_msg(error_text)
+
+
+def get_valid_number(prompt, number_type):
+    """
+    Helper function for casting user input to number depending on context
+    """
+
+    min_value, max_value, cast_type = LIMITS[number_type]
+    while True:
+        user_input = get_valid_input(prompt, "Invalid Number.").strip()
+        try:
+            casted_input = cast_type(user_input)
+        except ValueError:
+            error_msg("Please enter a number.")
+            continue
+        if min_value <= casted_input <= max_value:
+            return casted_input
+        error_msg(f"Number must be between {min_value} and {max_value}.")
+
+
+def list_movies():
     """
     Print the total number of movies, movie titles, their rating and their release year.
     """
+    movies = movie_storage.get_movies()
     title_width = get_title_width(movies)
     headline(f"There are {len(movies)} movies in your library.", movies)
     print(f"{'NAME':<{title_width}}{'YEAR':<{YEAR_WIDTH}}{'RATING':>{RATING_WIDTH}}")
     for movie in movies:
         print(
-            f"{movie:<{title_width}}{movies[movie]['release_year']:<{YEAR_WIDTH}}{movies[movie]['rating']:>{RATING_WIDTH}.1f}"
+            f"{movie:<{title_width}}{movies[movie]['release_year']:<{YEAR_WIDTH}}"
+            f"{movies[movie]['rating']:>{RATING_WIDTH}.1f}"
         )
 
 
-def add_movie(movies):
+def add_movie():
     """
-    Get user input and add movie to dict
+    Get user input, check if movie is in storage, if not add it to movie_data.json
     """
+    movies = movie_storage.get_movies()
     headline("Add a movie to your library.", movies)
-    movie_to_add = input_txt("Enter movie title to add: ")
+    movie_to_add = get_valid_input(
+        "Enter movie to add: ", "Please enter a valid movie title."
+    )
     if movie_to_add not in movies:
-        rating_to_add = float(input_txt("Enter rating for the movie (1-10): "))
-        year_to_add = int(input_txt("Enter release year of the movie: "))
-        movies[movie_to_add] = {"rating": rating_to_add, "release_year": year_to_add}
+        rating_to_add = get_valid_number(
+            "Enter rating for the movie (1-10): ",
+            "rating",
+        )
+        year_to_add = get_valid_number(
+            "Enter release year of the movie: ", "release_year"
+        )
+        movie_storage.add_movie(movie_to_add, year_to_add, rating_to_add)
         success_msg(f"The movie {movie_to_add} has been added.")
     else:
         error_msg("The movie is already in the library.")
-        # future feature: add update here
 
 
-def delete_movie(movies):
+def delete_movie():
     """
-    Get user input and delete movie
+    Get user input and delete movie from storage
     """
+    movies = movie_storage.get_movies()
     headline("Delete a movie from your library.", movies)
-    movie_to_delete = input_txt("Enter movie title to delete: ")
-    if movie_to_delete in movies:
-        del movies[movie_to_delete]
-        success_msg("{movie_to_delete} successfully deleted.")
+    movie_to_delete = get_valid_input(
+        "Enter movie title to delete: ", "Please enter a valid movie title."
+    )
+    if movie_storage.delete_movie(movie_to_delete):
+        success_msg(f"{movie_to_delete} successfully deleted.")
     else:
         error_msg("The movie is not in the library.")
 
 
-def update_movie(movies):
+def update_movie():
     """
-    Update rating of movie in dict
+    Update rating of movie in storage
     """
-    movie_to_update = input_txt("Enter movie to update: ")
+    movies = movie_storage.get_movies()
     headline("Update a movies rating in your library.", movies)
-    if movie_to_update in movies and len(movie_to_update) > 0:
-        rating_to_update = float(input_txt("Enter rating for the movie (1-10): "))
-        movies[movie_to_update].update({"rating": rating_to_update})
-        success_msg(f"The movie {movie_to_update} has been updated.")
-    else:
-        error_msg(f"{movie_to_update} is not in the library.")
-        # future feature: add add here
+    movie_to_update = get_valid_input(
+        "Enter movie to update: ", "Please enter a valid movie title."
+    )
+    if movie_to_update in movies:
+        rating_to_update = get_valid_number(
+            "Enter rating for the movie (1-10): ", "rating"
+        )
+
+        if movie_storage.update_movie(movie_to_update, rating_to_update):
+            success_msg(f"The movie {movie_to_update} has been updated.")
+        else:
+            error_msg(f"{movie_to_update} is not in the library.")
 
 
 def get_best_or_worst_movie(movies, selector):
     """
     helper function to get best or worst rated movie depending on selector
     """
-    best_or_worst_movie = selector(
-        movies, key=lambda movie_title: movies[movie_title]["rating"]
-    )
+    try:
+        best_or_worst_movie = selector(
+            movies, key=lambda movie_title: movies[movie_title]["rating"]
+        )
+    except ValueError:
+        return []
     best_or_worst_movies_list = [best_or_worst_movie]
     for movie in movies:
         if (
@@ -127,10 +191,14 @@ def get_best_or_worst_movie(movies, selector):
     return best_or_worst_movies_list
 
 
-def movie_stats(movies):
+def movie_stats():
     """
-    Print stats of the movie dict
+    Display stats of the movies from storage
     """
+    movies = movie_storage.get_movies()
+    if not movies:  # Preventing Error when file is empty.
+        error_msg("Please add a movie to library first.")
+        return
     best_movies_list = get_best_or_worst_movie(movies, max)
     worst_movies_list = get_best_or_worst_movie(movies, min)
     title_width = get_title_width(movies)
@@ -151,11 +219,16 @@ def movie_stats(movies):
         print(f"{movie:<{title_width}}{movies[movie]['rating']:>4.1f}")
 
 
-def random_movie(movies):
+def random_movie():
     """
     get and print random movie choice
     """
-    movie, details = random.choice(list(movies.items()))
+    movies = movie_storage.get_movies()
+    try:  # Preventing Error when file is empty.
+        movie, details = random.choice(list(movies.items()))
+    except (IndexError, ValueError):
+        error_msg("Please add a movie to library first.")
+        return
     headline(
         f"Your {RED}R{YELLOW}a{GREEN}n{BLUE}d{PURPLE}o{RED}m{PURPLE} movie of the day:",
         movies,
@@ -163,11 +236,16 @@ def random_movie(movies):
     print(f"{movie} - It has a rating of {details['rating']:.1f}.")
 
 
-def search_movie(movies):
-    # search movie (case-insensitive and fuzzy)
+def search_movie():
+    """
+    search movie (case-insensitive and fuzzy)
+    """
+    movies = movie_storage.get_movies()
     title_width = get_title_width(movies)
     headline("Search movies in your library.", movies)
-    movie_to_search = input_txt("Enter a part of the movie name: ")
+    movie_to_search = get_valid_input(
+        "Enter a part of the movie name: ", "Please enter something to search."
+    )
     top_matches = []
     alt_suggestions = []
 
@@ -192,10 +270,11 @@ def search_movie(movies):
         error_msg("Learn to type you have, young padawan.")
 
 
-def sort_movie(movies):
+def sort_movie():
     """
     sort and print movies by rating
     """
+    movies = movie_storage.get_movies()
     title_width = get_title_width(movies)
     headline("Showing movies, sorted by ranking (desc).", movies)
     sorted_movies = sorted(
@@ -206,25 +285,32 @@ def sort_movie(movies):
         print(f"{movie:<{title_width}}{movies[movie]['rating']:>4.1f}")
 
 
-def create_rating_histogram(movies):
+def create_rating_histogram():
     """
     create rating histogram and save to disk
     """
+    movies = movie_storage.get_movies()
+    if not movies:
+        error_msg("No movies found.")
+        return
     rating_list = []
     for movie in movies:
         rating_list.append(movies[movie]["rating"])
     plt.hist(rating_list, bins=10, edgecolor="black", color="green")
     plt.xlabel("Ratings")
     plt.ylabel("Number of Movies")
-    plt.savefig(f"{input_txt('Enter file name: ')}.png")
+    plt.savefig(
+        f"{get_valid_input('Enter file name: ', 'Please enter a valid file name.')}.png"
+    )
     success_msg("Histogram saved to disk")
     plt.close()
 
 
-def display_menu(movies):
+def display_menu():
     """
     print the menu
     """
+    movies = movie_storage.get_movies()
     headline("MY MOVIE LIBRARY", movies)
     print(f"{GREY}0. Exit{RESET}")
     print("1. List Movies")
@@ -238,7 +324,7 @@ def display_menu(movies):
     print("9. Create rating Histogram")
 
 
-def menu_selection(movies):
+def menu_selection():
     """
     user selection from menu
     """
@@ -255,16 +341,16 @@ def menu_selection(movies):
         9: create_rating_histogram,
     }
     while True:
-        display_menu(movies)
+        display_menu()
         print()
-        menu_choice = int(input_txt("Enter a choice (0-9): "))
+        menu_choice = get_valid_number("Enter a choice (0-9): ", "selection")
 
         selected = menu_actions.get(menu_choice)
         if selected == exit:
             print("Bye!")
             break
         if selected:
-            selected(movies)
+            selected()
             print()
             input_txt("Press ENTER to continue...")
         else:
@@ -272,23 +358,7 @@ def menu_selection(movies):
 
 
 def main():
-    """
-    Dictionary to store the movies and the rating
-    """
-    movies = {
-        "The Shawshank Redemption": {"rating": 9.5, "release_year": 1999},
-        "Pulp Fiction": {"rating": 8.8, "release_year": 1999},
-        "The Room": {"rating": 3.6, "release_year": 1999},
-        "The Godfather": {"rating": 9.2, "release_year": 1999},
-        "The Godfather: Part II": {"rating": 9.0, "release_year": 1999},
-        "The Dark Knight": {"rating": 9.0, "release_year": 1999},
-        "12 Angry Men": {"rating": 8.9, "release_year": 1999},
-        "Everything Everywhere All At Once": {"rating": 8.9, "release_year": 1999},
-        "Forrest Gump": {"rating": 8.8, "release_year": 1999},
-        "Star Wars: Episode V": {"rating": 8.7, "release_year": 1999},
-    }
-
-    menu_selection(movies)
+    menu_selection()
 
 
 if __name__ == "__main__":
