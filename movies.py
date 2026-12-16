@@ -59,6 +59,30 @@ def get_title_width(movies, padding=PADDING):
     return title_width
 
 
+def get_valid_input(prompt, error_text):
+    """
+    Helper function for getting valid user input depending on context
+    """
+    while True:
+        user_input = input_txt(f"{prompt}: ")
+        if user_input:
+            return user_input
+        else:
+            error_msg(error_text)
+
+
+def get_valid_number(prompt, error_text, number_type):
+    """
+    Helper function for casting user input to number depending on context
+    """
+    while True:
+        user_input = get_valid_input(prompt, error_text)
+        try:
+            return number_type(user_input)
+        except ValueError:
+            error_msg("Please enter a number.")
+
+
 def list_movies():
     """
     Print the total number of movies, movie titles, their rating and their release year.
@@ -80,10 +104,21 @@ def add_movie():
     """
     movies = movie_storage.get_movies()
     headline("Add a movie to your library.", movies)
-    movie_to_add = input_txt("Enter movie title to add: ")
+    movie_to_add = get_valid_input(
+        "Enter movie to add: ", "Please enter a valid movie title."
+    )
     if movie_to_add not in movies:
-        rating_to_add = float(input_txt("Enter rating for the movie (1-10): "))
-        year_to_add = int(input_txt("Enter release year of the movie: "))
+        rating_to_add = get_valid_number(
+            "Enter rating for the movie (1-10): ",
+            "Please enter a valid rating (1-10)",
+            float,
+        )
+        year_to_add = get_valid_number(
+            "Enter release year of the movie: ",
+            "Please enter a valid release year",
+            int,
+        )
+
         movie_storage.add_movie(movie_to_add, year_to_add, rating_to_add)
         success_msg(f"The movie {movie_to_add} has been added.")
     else:
@@ -96,7 +131,9 @@ def delete_movie():
     """
     movies = movie_storage.get_movies()
     headline("Delete a movie from your library.", movies)
-    movie_to_delete = input_txt("Enter movie title to delete: ")
+    movie_to_delete = get_valid_input(
+        "Enter movie title to delete: ", "Please enter a valid movie title."
+    )
     if movie_storage.delete_movie(movie_to_delete):
         success_msg(f"{movie_to_delete} successfully deleted.")
     else:
@@ -109,9 +146,16 @@ def update_movie():
     """
     movies = movie_storage.get_movies()
     headline("Update a movies rating in your library.", movies)
-    movie_to_update = input_txt("Enter movie to update: ")
+    movie_to_update = get_valid_input(
+        "Enter movie to update: ", "Please enter a valid movie title."
+    )
     if movie_to_update in movies:
-        rating_to_update = float(input_txt("Enter rating for the movie (1-10): "))
+        rating_to_update = get_valid_number(
+            "Enter rating for the movie (1-10): ",
+            "Please enter a valid rating (1-10)",
+            float,
+        )
+
         if movie_storage.update_movie(movie_to_update, rating_to_update):
             success_msg(f"The movie {movie_to_update} has been updated.")
         else:
@@ -180,7 +224,9 @@ def search_movie():
     movies = movie_storage.get_movies()
     title_width = get_title_width(movies)
     headline("Search movies in your library.", movies)
-    movie_to_search = input_txt("Enter a part of the movie name: ")
+    movie_to_search = get_valid_input(
+        "Enter a part of the movie name: ", "Please enter something to search."
+    )
     top_matches = []
     alt_suggestions = []
 
@@ -231,7 +277,9 @@ def create_rating_histogram():
     plt.hist(rating_list, bins=10, edgecolor="black", color="green")
     plt.xlabel("Ratings")
     plt.ylabel("Number of Movies")
-    plt.savefig(f"{input_txt('Enter file name: ')}.png")
+    plt.savefig(
+        f"{get_valid_input('Enter file name: ', 'Please enter a valid file name.')}.png"
+    )
     success_msg("Histogram saved to disk")
     plt.close()
 
@@ -273,7 +321,9 @@ def menu_selection():
     while True:
         display_menu()
         print()
-        menu_choice = float(input_txt("Enter a choice (0-9): "))
+        menu_choice = get_valid_number(
+            "Enter a choice (0-9): ", "Please enter a choice", int
+        )
 
         selected = menu_actions.get(menu_choice)
         if selected == exit:
