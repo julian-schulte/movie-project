@@ -175,10 +175,12 @@ def get_best_or_worst_movie(movies, selector):
     """
     helper function to get best or worst rated movie depending on selector
     """
-    best_or_worst_movie = selector(
-        movies, key=lambda movie_title: movies[movie_title]["rating"]
-    )
-
+    try:
+        best_or_worst_movie = selector(
+            movies, key=lambda movie_title: movies[movie_title]["rating"]
+        )
+    except ValueError:
+        return []
     best_or_worst_movies_list = [best_or_worst_movie]
     for movie in movies:
         if (
