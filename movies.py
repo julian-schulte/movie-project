@@ -1,3 +1,4 @@
+import datetime
 import random
 import statistics
 
@@ -72,16 +73,20 @@ def get_valid_input(prompt, error_text):
             error_msg(error_text)
 
 
-def get_valid_number(prompt, error_text, number_type):
+def get_valid_number(prompt, error_text, number_type, min_value, max_value):
     """
     Helper function for casting user input to number depending on context
     """
     while True:
         user_input = get_valid_input(prompt, error_text).strip()
         try:
-            return number_type(user_input)
+            casted_input = number_type(user_input)
         except ValueError:
             error_msg("Please enter a number.")
+            continue
+        if min_value <= casted_input <= max_value:
+            return casted_input
+        error_msg(f"Number must be between {min_value} and {max_value}.")
 
 
 def list_movies():
@@ -113,11 +118,15 @@ def add_movie():
             "Enter rating for the movie (1-10): ",
             "Please enter a valid rating (1-10)",
             float,
+            1,
+            10,
         )
         year_to_add = get_valid_number(
             "Enter release year of the movie: ",
             "Please enter a valid release year",
             int,
+            1888,
+            datetime.datetime.now().year + 1,
         )
 
         movie_storage.add_movie(movie_to_add, year_to_add, rating_to_add)
@@ -155,6 +164,8 @@ def update_movie():
             "Enter rating for the movie (1-10): ",
             "Please enter a valid rating (1-10)",
             float,
+            1,
+            10,
         )
 
         if movie_storage.update_movie(movie_to_update, rating_to_update):
@@ -167,10 +178,6 @@ def get_best_or_worst_movie(movies, selector):
     """
     helper function to get best or worst rated movie depending on selector
     """
-    if not movies:  # Preventing Error when file is empty.
-        error_msg("Please add a movie to library first.")
-        return None
-
     best_or_worst_movie = selector(
         movies, key=lambda movie_title: movies[movie_title]["rating"]
     )
@@ -190,6 +197,9 @@ def movie_stats():
     Display stats of the movies from storage
     """
     movies = movie_storage.get_movies()
+    if not movies:  # Preventing Error when file is empty.
+        error_msg("Please add a movie to library first.")
+        return
     best_movies_list = get_best_or_worst_movie(movies, max)
     worst_movies_list = get_best_or_worst_movie(movies, min)
     title_width = get_title_width(movies)
@@ -217,9 +227,9 @@ def random_movie():
     movies = movie_storage.get_movies()
     try:  # Preventing Error when file is empty.
         movie, details = random.choice(list(movies.items()))
-    except IndexError, ValueError:
+    except (IndexError, ValueError):
         error_msg("Please add a movie to library first.")
-        return None
+        return
     headline(
         f"Your {RED}R{YELLOW}a{GREEN}n{BLUE}d{PURPLE}o{RED}m{PURPLE} movie of the day:",
         movies,
@@ -332,7 +342,7 @@ def menu_selection():
         display_menu()
         print()
         menu_choice = get_valid_number(
-            "Enter a choice (0-9): ", "Please enter a choice", int
+            "Enter a choice (0-9): ", "Please enter a choice", int, 0, 9
         )
 
         selected = menu_actions.get(menu_choice)
