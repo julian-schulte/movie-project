@@ -128,8 +128,8 @@ def get_best_or_worst_movie(movies, selector):
     best_or_worst_movies_list = [best_or_worst_movie]
     for movie in movies:
         if (
-                movie != best_or_worst_movie
-                and movies[movie]["rating"] == movies[best_or_worst_movie]["rating"]
+            movie != best_or_worst_movie
+            and movies[movie]["rating"] == movies[best_or_worst_movie]["rating"]
         ):
             best_or_worst_movies_list.append(movie)
     return best_or_worst_movies_list
@@ -273,7 +273,7 @@ def menu_selection():
     while True:
         display_menu()
         print()
-        menu_choice = int(input_txt("Enter a choice (0-9): "))
+        menu_choice = float(input_txt("Enter a choice (0-9): "))
 
         selected = menu_actions.get(menu_choice)
         if selected == exit:

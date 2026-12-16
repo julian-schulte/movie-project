@@ -44,7 +44,7 @@ def add_movie(title, release_year, rating):
     and saves it. The function doesn't need to validate the input.
     """
     movies = get_movies()
-    movies[title] = {"year": release_year, "rating": rating}
+    movies[title] = {"release_year": release_year, "rating": rating}
     save_movies(movies)
 
 
