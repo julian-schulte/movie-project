@@ -26,6 +26,13 @@ YELLOW = "\033[93m"
 GREY = "\033[90m"
 PURPLE = "\033[35m"
 
+# NUMBER FORMATS
+LIMITS = {
+    "release_year": (1888, datetime.datetime.now().year + 1, int),
+    "rating": (1, 10, float),
+    "selection": (0, 9, int),
+}
+
 
 def error_msg(error_text):
     print(f"{RED}{error_text}{RESET}")
@@ -73,14 +80,16 @@ def get_valid_input(prompt, error_text):
             error_msg(error_text)
 
 
-def get_valid_number(prompt, error_text, number_type, min_value, max_value):
+def get_valid_number(prompt, number_type):
     """
     Helper function for casting user input to number depending on context
     """
+
+    min_value, max_value, cast_type = LIMITS[number_type]
     while True:
-        user_input = get_valid_input(prompt, error_text).strip()
+        user_input = get_valid_input(prompt, "Invalid Number.").strip()
         try:
-            casted_input = number_type(user_input)
+            casted_input = cast_type(user_input)
         except ValueError:
             error_msg("Please enter a number.")
             continue
@@ -116,19 +125,11 @@ def add_movie():
     if movie_to_add not in movies:
         rating_to_add = get_valid_number(
             "Enter rating for the movie (1-10): ",
-            "Please enter a valid rating (1-10)",
-            float,
-            1,
-            10,
+            "rating",
         )
         year_to_add = get_valid_number(
-            "Enter release year of the movie: ",
-            "Please enter a valid release year",
-            int,
-            1888,
-            datetime.datetime.now().year + 1,
+            "Enter release year of the movie: ", "release_year"
         )
-
         movie_storage.add_movie(movie_to_add, year_to_add, rating_to_add)
         success_msg(f"The movie {movie_to_add} has been added.")
     else:
@@ -161,11 +162,7 @@ def update_movie():
     )
     if movie_to_update in movies:
         rating_to_update = get_valid_number(
-            "Enter rating for the movie (1-10): ",
-            "Please enter a valid rating (1-10)",
-            float,
-            1,
-            10,
+            "Enter rating for the movie (1-10): ", "rating"
         )
 
         if movie_storage.update_movie(movie_to_update, rating_to_update):
@@ -291,6 +288,9 @@ def create_rating_histogram():
     create rating histogram and save to disk
     """
     movies = movie_storage.get_movies()
+    if not movies:
+        error_msg("No movies found.")
+        return
     rating_list = []
     for movie in movies:
         rating_list.append(movies[movie]["rating"])
@@ -341,9 +341,7 @@ def menu_selection():
     while True:
         display_menu()
         print()
-        menu_choice = get_valid_number(
-            "Enter a choice (0-9): ", "Please enter a choice", int, 0, 9
-        )
+        menu_choice = get_valid_number("Enter a choice (0-9): ", "selection")
 
         selected = menu_actions.get(menu_choice)
         if selected == exit:
