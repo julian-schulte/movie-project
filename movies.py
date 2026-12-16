@@ -73,7 +73,7 @@ def list_movies(movies):
 
 def add_movie():
     """
-    Get user input, check if movie is persistent in storage, if not add it to movie_data.json
+    Get user input, check if movie is in storage, if not add it to movie_data.json
     """
     movies = movie_storage.get_movies()
     headline("Add a movie to your library.", movies)
@@ -126,8 +126,8 @@ def get_best_or_worst_movie(selector):
     best_or_worst_movies_list = [best_or_worst_movie]
     for movie in movies:
         if (
-            movie != best_or_worst_movie
-            and movies[movie]["rating"] == movies[best_or_worst_movie]["rating"]
+                movie != best_or_worst_movie
+                and movies[movie]["rating"] == movies[best_or_worst_movie]["rating"]
         ):
             best_or_worst_movies_list.append(movie)
     return best_or_worst_movies_list
